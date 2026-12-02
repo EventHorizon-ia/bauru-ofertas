@@ -1,0 +1,19 @@
+{
+  "name": "Bauru Ofertas",
+  "short_name": "Bauru Ofertas",
+  "description": "Ofertas, promoções e cupons dos supermercados de Bauru - SP em um só lugar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#16a34a",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
