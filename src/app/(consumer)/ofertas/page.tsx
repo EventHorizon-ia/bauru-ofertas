@@ -60,7 +60,8 @@ export default async function OfertasPage({
   let query = supabase
     .from('active_offers')
     .select('*', { count: 'exact' })
-    .eq('city_id', selectedCity.id);
+    .eq('city_id', selectedCity.id)
+    .gt('discount_percent', 0);
 
   if (params.categoria) {
     query = query.eq('category_slug', params.categoria);

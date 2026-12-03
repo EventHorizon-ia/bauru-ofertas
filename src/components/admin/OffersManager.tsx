@@ -81,6 +81,7 @@ export function OffersManager({
   // Formulário criar/editar
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [listingType, setListingType] = useState<'offer' | 'regular'>('offer');
   const [cityId, setCityId] = useState(cities[0]?.id ?? '');
   const [establishmentId, setEstablishmentId] = useState(markets[0]?.id ?? '');
   const [productId, setProductId] = useState(products[0]?.id ?? '');
@@ -136,6 +137,7 @@ export function OffersManager({
 
   const resetForm = () => {
     setEditingId(null);
+    setListingType('offer');
     setCityId(cities[0]?.id ?? '');
     setEstablishmentId(markets[0]?.id ?? '');
     setProductId(products[0]?.id ?? '');
@@ -156,6 +158,7 @@ export function OffersManager({
 
   const startEdit = (o: OfferRow) => {
     setEditingId(o.id);
+    setListingType(o.discount_percent > 0 ? 'offer' : 'regular');
     setCityId(o.city_id);
     setEstablishmentId(o.establishment_id);
     setProductId(o.product_id);
@@ -179,7 +182,10 @@ export function OffersManager({
     setMsg(null);
 
     const promoCents = parseCurrencyToCents(pricePromoReais);
-    const oldCents = priceOldReais.trim() ? parseCurrencyToCents(priceOldReais) : null;
+    const oldCents =
+      listingType === 'offer' && priceOldReais.trim()
+        ? parseCurrencyToCents(priceOldReais)
+        : null;
 
     if (!promoCents || promoCents <= 0) {
       setMsg('Informe um preço promocional válido (ex.: 19,90).');
@@ -313,6 +319,38 @@ export function OffersManager({
             {editingId ? 'Editar oferta' : 'Cadastrar nova oferta'}
           </h2>
 
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setListingType('offer');
+                setEndsAt(toLocalInput(new Date(Date.now() + 7 * 86400000).toISOString()));
+              }}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                listingType === 'offer'
+                  ? 'bg-promo-500 text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700'
+              }`}
+            >
+              Oferta promocional (com desconto)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setListingType('regular');
+                setPriceOldReais('');
+                setEndsAt(toLocalInput(new Date(Date.now() + 365 * 86400000).toISOString()));
+              }}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                listingType === 'regular'
+                  ? 'bg-brand-600 text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700'
+              }`}
+            >
+              Preço normal (sem promoção)
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">Mercado *</label>
@@ -360,22 +398,24 @@ export function OffersManager({
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
-                Preço antigo (R$)
-              </label>
-              <input
-                type="text"
-                value={priceOldReais}
-                onChange={(e) => setPriceOldReais(e.target.value)}
-                placeholder="Ex.: 29,90"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
+            {listingType === 'offer' ? (
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-700">
+                  Preço antigo (R$)
+                </label>
+                <input
+                  type="text"
+                  value={priceOldReais}
+                  onChange={(e) => setPriceOldReais(e.target.value)}
+                  placeholder="Ex.: 29,90"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+            ) : null}
 
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">
-                Preço promocional (R$) *
+                {listingType === 'offer' ? 'Preço promocional (R$) *' : 'Preço no mercado (R$) *'}
               </label>
               <input
                 type="text"
@@ -387,14 +427,16 @@ export function OffersManager({
               />
             </div>
 
-            <div className="flex items-end">
-              <div className="w-full rounded-xl bg-promo-50 px-3 py-2 text-center">
-                <span className="block text-[11px] font-bold text-slate-500">
-                  Desconto calculado
-                </span>
-                <span className="text-lg font-extrabold text-promo-600">{previewDiscount}%</span>
+            {listingType === 'offer' ? (
+              <div className="flex items-end">
+                <div className="w-full rounded-xl bg-promo-50 px-3 py-2 text-center">
+                  <span className="block text-[11px] font-bold text-slate-500">
+                    Desconto calculado
+                  </span>
+                  <span className="text-lg font-extrabold text-promo-600">{previewDiscount}%</span>
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -474,6 +516,38 @@ export function OffersManager({
             value={imageUrl}
             onChange={setImageUrl}
           />
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setListingType('offer');
+                setEndsAt(toLocalInput(new Date(Date.now() + 7 * 86400000).toISOString()));
+              }}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                listingType === 'offer'
+                  ? 'bg-promo-500 text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700'
+              }`}
+            >
+              Oferta promocional (com desconto)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setListingType('regular');
+                setPriceOldReais('');
+                setEndsAt(toLocalInput(new Date(Date.now() + 365 * 86400000).toISOString()));
+              }}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                listingType === 'regular'
+                  ? 'bg-brand-600 text-white'
+                  : 'border border-slate-200 bg-slate-50 text-slate-700'
+              }`}
+            >
+              Preço normal (sem promoção)
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>

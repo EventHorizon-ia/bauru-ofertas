@@ -73,7 +73,11 @@ export function OfferCard({ offer, highlightLowest = false }: OfferCardProps) {
             </p>
           ) : null}
 
-          <p className="text-xl font-extrabold tracking-tight text-promo-600">
+          <p
+            className={`text-xl font-extrabold tracking-tight ${
+              offer.discount_percent > 0 ? 'text-promo-600' : 'text-brand-700'
+            }`}
+          >
             {formatCents(offer.price_promo_cents)}
           </p>
 
@@ -86,7 +90,7 @@ export function OfferCard({ offer, highlightLowest = false }: OfferCardProps) {
             href={`/ofertas/${offer.id}`}
             className="mt-3 block w-full rounded-xl bg-brand-600 py-2 text-center text-xs font-bold text-white transition hover:bg-brand-700"
           >
-            Ver oferta
+            {offer.discount_percent > 0 ? 'Ver oferta' : 'Ver preço'}
           </Link>
         </div>
       </div>

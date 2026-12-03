@@ -35,6 +35,7 @@ export function formatValidUntil(endsAt: string): string {
   const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
 
   if (diffHours < 0) return 'Expirada';
+  if (diffHours > 24 * 90) return 'Preço no mercado';
   if (diffHours < 24) {
     if (diffHours <= 1) return 'Termina em breve!';
     return `Termina em ${diffHours}h`;

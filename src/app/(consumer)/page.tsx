@@ -44,14 +44,15 @@ export default async function HomePage() {
       .from('active_offers')
       .select('*')
       .eq('city_id', selectedCity.id)
+      .gt('discount_percent', 0)
       .order('created_at', { ascending: false })
       .limit(6),
     supabase
       .from('active_offers')
       .select('*')
       .eq('city_id', selectedCity.id)
-      .order('discount_percent', { ascending: false })
       .order('price_promo_cents', { ascending: true })
+      .order('discount_percent', { ascending: false })
       .limit(6),
     supabase
       .from('active_coupons')
@@ -173,7 +174,7 @@ export default async function HomePage() {
               <Percent className="h-5 w-5 text-promo-500" />
               Melhores preços
             </h2>
-            <Link href="/pesquisar?ordem=discount_desc" className="text-xs font-bold text-brand-700">
+            <Link href="/pesquisar?ordem=price_asc" className="text-xs font-bold text-brand-700">
               Comparar →
             </Link>
           </div>

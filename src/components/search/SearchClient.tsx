@@ -35,6 +35,7 @@ export function SearchClient({
   const [establishmentId, setEstablishmentId] = useState('');
   const [brandId, setBrandId] = useState('');
   const [onlyToday, setOnlyToday] = useState(false);
+  const [onlyOffers, setOnlyOffers] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
   const [results, setResults] = useState<ActiveOffer[]>([]);
@@ -85,10 +86,15 @@ export function SearchClient({
     };
   }, [cityId, debouncedQuery, categoryId, establishmentId, brandId, onlyToday, sort, reloadTick]);
 
+  const displayedResults = useMemo(
+    () => (onlyOffers ? results.filter((item) => item.discount_percent > 0) : results),
+    [results, onlyOffers]
+  );
+
   // Agrupa produtos que aparecem em 2+ mercados para o Comparador de Preços
   const comparableGroups = useMemo(() => {
     const map = new Map<string, ActiveOffer[]>();
-    for (const item of results) {
+    for (const item of displayedResults) {
       const list = map.get(item.product_id) ?? [];
       list.push(item);
       map.set(item.product_id, list);
@@ -96,7 +102,7 @@ export function SearchClient({
     return Array.from(map.values())
       .filter((group) => group.length > 1)
       .map((group) => [...group].sort((a, b) => a.price_promo_cents - b.price_promo_cents));
-  }, [results]);
+  }, [displayedResults]);
 
   const lowestOfferIds = useMemo(() => {
     const set = new Set<string>();
@@ -142,6 +148,16 @@ export function SearchClient({
                 className="accent-brand-600"
               />
               Válidas só hoje
+            </label>
+
+            <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700">
+              <input
+                type="checkbox"
+                checked={onlyOffers}
+                onChange={(e) => setOnlyOffers(e.target.checked)}
+                className="accent-brand-600"
+              />
+              Só em oferta
             </label>
           </div>
 
@@ -214,7 +230,7 @@ export function SearchClient({
         </div>
       ) : error ? (
         <ErrorState onRetry={() => setReloadTick((t) => t + 1)} />
-      ) : results.length === 0 ? (
+      ) : displayedResults.length === 0 ? (
         <EmptyState
           title="Nenhum resultado encontrado"
           description="Tente buscar outro produto ou limpar os filtros aplicados."
@@ -318,10 +334,10 @@ export function SearchClient({
           {/* Lista completa de resultados */}
           <section className="space-y-3">
             <h2 className="text-sm font-extrabold text-slate-700">
-              Todas as ofertas encontradas ({results.length})
+              Todos os preços encontrados ({displayedResults.length})
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {results.map((offer) => (
+              {displayedResults.map((offer) => (
                 <OfferCard
                   key={offer.id}
                   offer={offer}
